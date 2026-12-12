@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A private, offline-capable college quarterback film scouting tracker.">
+  <title>QB Film Scout</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--line:#2b3a50;--text:#eef4fb;--muted:#a3b1c4;--accent:#67d4b4;--accent2:#255f58;--danger:#ff8787;--warn:#f3c76a;--radius:17px;--shadow:0 10px 30px #0003}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#0c1525,#080e18 450px);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+    button,input,select,textarea{font:inherit} button{cursor:pointer} .app{max-width:1050px;margin:auto;padding:16px 14px 35px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:11px}.brandmark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#7be0c2,#2d8e7c);display:grid;place-items:center;color:#071b19;font-weight:900;font-size:20px;box-shadow:var(--shadow)} h1{font-size:19px;margin:0;letter-spacing:.2px} .subtitle{font-size:12px;color:var(--muted)} .save-status{font-size:11px;color:var(--accent);white-space:nowrap}
+    .context{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}.context .field{margin:0}.context label{font-size:11px}.context select{padding:10px}.nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{flex:0 0 auto;border:1px solid var(--line);background:#101b2b;color:var(--muted);border-radius:999px;padding:9px 14px;font-size:13px}.nav button.active{background:var(--accent);color:#071b19;border-color:var(--accent);font-weight:800}
+    .card{background:linear-gradient(180deg,#142137,#101a2a);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:10px 0;box-shadow:var(--shadow)}.card h2{margin:0 0 12px;font-size:18px}.card h3{margin:16px 0 8px;font-size:14px;color:#d9e6f5}.section-note{font-size:12px;color:var(--muted);margin:-5px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;min-width:0}.field label,.field-label{font-weight:700;font-size:12px;color:#d6e2f0}.field small{color:var(--muted);font-size:11px}.field input,.field select,.field textarea,.control{width:100%;min-width:0;background:#0b1524;border:1px solid #33445d;color:var(--text);border-radius:11px;padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #67d4b422}.field textarea{resize:vertical;min-height:82px}.inline-options{display:flex;flex-wrap:wrap;gap:7px}.pill-option{display:inline-flex;align-items:center;gap:6px;background:#0b1524;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:12px;color:var(--muted)}.pill-option input{accent-color:var(--accent);margin:0}.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:1px solid var(--line);background:#1a2a40;color:var(--text);padding:10px 13px;border-radius:11px;font-weight:700;font-size:13px}.btn.primary{background:var(--accent);color:#071b19;border-color:var(--accent)}.btn.ghost{background:transparent}.btn.danger{color:#ffd7d7;border-color:#75444a;background:#321e29}.btn.small{padding:7px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat{background:#0b1524;border:1px solid var(--line);border-radius:13px;padding:12px}.stat .k{font-size:11px;color:var(--muted)}.stat .v{font-size:23px;font-weight:850;margin-top:2px;font-variant-numeric:tabular-nums}.stat .sub{font-size:10px;color:var(--muted)}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin:10px 0}table{border-collapse:collapse;width:100%;min-width:550px;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#1a2940;color:#c7d7e9;position:sticky;top:0}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.route-row{display:grid;grid-template-columns:95px 1fr 36px;gap:7px;align-items:center;margin:7px 0}.route-row select{background:#0b1524;border:1px solid #33445d;color:var(--text);border-radius:10px;padding:9px;min-width:0;width:100%}.route-row .remove{border:1px solid var(--line);background:#243146;color:#ffd7d7;border-radius:9px;height:37px}
+    .play-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:#0d1828;margin:9px 0}.play-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.play-head strong{font-size:14px}.tag{display:inline-flex;background:#203149;color:#cfe2f5;border-radius:999px;padding:4px 8px;font-size:10px}.tag.good{background:#173e39;color:#9af0d6}.tag.bad{background:#482932;color:#ffc2c2}.play-meta{font-size:12px;color:var(--muted);margin:7px 0}.play-notes{font-size:12px;white-space:pre-wrap;margin-top:7px}.trait-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.trait-box{border:1px solid var(--line);border-radius:12px;padding:11px;background:#0c1727}.trait-box strong{font-size:12px}.trait-average{font-size:22px;font-weight:850}.bars{height:7px;background:#27364c;border-radius:9px;overflow:hidden;margin:8px 0}.bars span{display:block;height:100%;background:var(--accent);border-radius:9px}.empty{padding:25px 15px;text-align:center;border:1px dashed #40516a;border-radius:14px;color:var(--muted);font-size:13px}.hint{font-size:11px;color:var(--muted)}.hidden{display:none!important}.divider{height:1px;background:var(--line);margin:15px 0}.notice{border:1px solid #52613b;background:#26301e;color:#e5eecb;border-radius:12px;padding:11px;font-size:12px}.file-actions{display:flex;flex-wrap:wrap;gap:8px}
+    .bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0b1220ed;border-top:1px solid var(--line);backdrop-filter:blur(12px);display:flex;justify-content:center}.bottom-inner{width:100%;max-width:1020px;display:flex;justify-content:space-between;gap:8px}.bottom .btn{flex:1}
+    @media(min-width:760px){.app{padding:24px}.context{max-width:600px}.statgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.trait-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.nav button{font-size:14px}.card{padding:20px}.bottom{display:none}}
+    @media(max-width:430px){.grid{grid-template-columns:1fr}.grid.three{grid-template-columns:1fr 1fr}.route-row{grid-template-columns:78px 1fr 34px}.card{padding:13px}.brandmark{width:38px;height:38px}.save-status{font-size:10px}}
+    @media print{body{background:white;color:#111;padding:0}.app{max-width:none;padding:0}.no-print,header,.context,.nav,.bottom{display:none!important}.card,.play-card,.stat,.trait-box{background:white;color:#111;border:1px solid #bbb;box-shadow:none;break-inside:avoid}.muted,.subtitle,.hint,.section-note{color:#555}table{min-width:0}th{background:#eee;color:#111}td,th{border-color:#ccc}.tag{background:#eee;color:#111}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="brandmark">QB</div><div><h1>QB Film Scout</h1><div class="subtitle">College quarterback scouting tracker</div></div></div>
+    <div class="save-status" id="saveStatus">● Autosave ready</div>
+  </header>
+  <div class="context no-print">
+    <div class="field"><label for="activeProspect">ACTIVE PROSPECT</label><select id="activeProspect"><option value="">No prospect selected</option></select></div>
+    <div class="field"><label for="activeGame">ACTIVE GAME</label><select id="activeGame"><option value="">No game selected</option></select></div>
+  </div>
+  <nav class="nav no-print" id="nav">
+    <button data-view="setup" class="active">Setup</button><button data-view="log">Log Play</button><button data-view="plays">Plays</button><button data-view="summary">Summary</button><button data-view="traits">Traits</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="bottom no-print"><div class="bottom-inner"><button class="btn" id="bottomSetup">Setup</button><button class="btn primary" id="bottomLog">＋ Log Play</button><button class="btn" id="bottomSummary">Summary</button></div></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden">
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'qb-film-scout-v1';
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  const uid = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const num = v => v !== '' && v !== null && Number.isFinite(Number(v)) ? Number(v) : null;
+  const coverageGroups = [
+    {label:'Man Coverage', values:[
+      'Cover 0 (Man-Free)','Cover 1 (Man-Free)','Cover 1 Robber','Cover 1 Rat','Cover 2-Man','Cover 2-Man Under','Bracket / Double','Cone / Clamp','Banjo / Switch','Trail Technique','Red Zone Cover 0 Man','Red Zone Cover 1 Man','Red Zone 2-Man','Red Zone Bracket / Double','Goal-Line Man'
+    ]},
+    {label:'Zone Coverage', values:[
+      'Cover 2','Tampa 2','Cover 2 Invert','Cover 3 Sky','Cover 3 Buzz','Cover 3 Cloud','Cover 3 Match (spot drop)','Cover 4 / Quarters','Cover 6','Cover 8','Cover 9','Red Zone Cover 2','Red Zone Tampa 2','Red Zone Cover 3','Red Zone Quarters','Red Zone Cover 6','Goal-Line Zone'
+    ]},
+    {label:'Match-Zone Coverage', values:[
+      'Quarters — MOD','Quarters — MEG','Quarters — Palms / 2-Read','Quarters — Poach / Push','Cover 3 Rip','Cover 3 Liz','Cover 3 Match','Cover 3 Buzz Match','Stubbie / Box','Special / Bracket Match','Cover 6 Match','Cover 6 — Push / Poach','Red Zone Quarters Match','Red Zone Palms / 2-Read','Red Zone Cover 3 Match','Red Zone Stubbie / Box','Red Zone Cover 6 Match'
+    ]},
+    {label:'Red-Zone / Goal-Line Variations', values:[
+      'Red Zone Man — Zero / All-Out','Red Zone Man — One-High','Red Zone Man — Two-Man','Red Zone Bracket / Cone','Red Zone Zone — 2-Deep','Red Zone Zone — 3-Deep','Red Zone Zone — 4-Deep','Red Zone Match — Quarters','Red Zone Match — Palms','Red Zone Match — Cover 3','Goal-Line 6-2 / Bear','Goal-Line 5-3','Goal-Line Goal-Line Man','Other Red-Zone / Goal-Line'
+    ]},
+    {label:'Other / Unconfirmed', values:['Unknown / Not confirmed','Other / Unclear']}
+  ];
+  const coverageOptions = coverageGroups.flatMap(g=>g.values);
+  const routeOptions = ['Not charted','N/A','Go / Vertical','Fade','Post','Corner','Dig / Deep In','Comeback','Curl','Hitch','Slant','Speed Out','Deep Out','Quick Out','Shallow Cross','Drag','Over / Crosser','Seam','Wheel','Angle / Texas','Swing','Flat','Bubble Screen','Tunnel Screen','RB Screen','Check / Release','Block / Chip','Motion / Jet','Option / Choice','Other / Unknown'];
+  const formationOptions = [
+    '2x2 — Doubles (balanced)','2x2 — Bunch','2x2 — Stack','2x2 — Tight / Condensed','2x2 — Y-Off / Wing',
+    '3x1 — Trips Open','3x1 — Trips Bunch','3x1 — Trips Stack','3x1 — Trey (Y Attached)','3x1 — Trey (Y-Off)','3x1 — Nub / Condensed',
+    '3x2 Empty — Spread','3x2 Empty — Bunch / Stack','3x2 Empty — Tight / Condensed',
+    '4x1 Empty — Quads Open','4x1 Empty — Quads Bunch','4x1 Empty — Quads Stack',
+    '2x1 — Pro / Singleback','2x1 — Wing / Nub','2x1 — Split-Back','Other / Custom'
+  ];
+  const formationSlots = {
+    '2x2':[['X','Left outside WR'],['H','Left slot'],['Y','Right slot / TE'],['Z','Right outside WR'],['RB','Backfield']],
+    '3x1':[['X','Backside isolated WR'],['Z','Trips #1 — outside'],['H','Trips #2 — slot'],['Y','Trips #3 — inside / TE'],['RB','Backfield']],
+    '3x2 Empty':[['X','Weakside #1 — outside'],['F','Weakside #2 — inside'],['Z','Trips #1 — outside'],['H','Trips #2 — slot'],['Y','Trips #3 — inside']],
+    '4x1 Empty':[['X','Backside isolated WR'],['Z','Quads #1 — outside'],['H','Quads #2'],['Y','Quads #3'],['F','Quads #4 — inside']],
+    '2x1':[['X','Left outside WR'],['H','Slot / wing'],['Y','Tight end'],['Z','Right outside WR'],['RB','Backfield']],
+    'Other / Custom':[['X','Receiver X'],['Z','Receiver Z'],['H','Receiver H / slot'],['Y','Tight end / receiver Y'],['RB','Running back']]
+  };
+  const traitDefs = [
+    ['decision','Decision Making'],['processing','Processing'],['accuracy','Accuracy'],['placement','Ball Placement'],['pocket','Pocket Presence']
+  ];
+  const markOptions = [-2,-1,0,1,2];
+
+  let state = loadState();
+  let activeView = 'setup';
+  let editingPlayId = null;
+  let installPrompt = null;
+
+  function blankState(){ return {version:2,prospects:[],activeProspectId:null,activeGameId:null}; }
+  function normalizeState(x){
+    x.version=2;
+    (x.prospects||[]).forEach(p=>{p.games=Array.isArray(p.games)?p.games:[];p.games.forEach(g=>{g.plays=Array.isArray(g.plays)?g.plays:[];g.plays.forEach(z=>{
+      if(z.result==='Scramble') z.result='Run';
+      if(z.result==='Throwaway'){z.result='Incompletion';z.throwStatus='Throwaway';}
+      if(z.alignment==='I-Formation') z.alignment='I-Formation / Under Center';
+      if(z.alignment==='Offset') z.alignment='Shotgun — RB Offset Right';
+      if(z.formation==='2x2') z.formation='2x2 — Doubles (balanced)';
+      if(z.formation==='3x2 / Empty') z.formation='3x2 Empty — Spread';
+      if(z.formation==='Bunch') z.formation='2x2 — Bunch';
+      if(z.formation==='Stack') z.formation='2x2 — Stack';
+      if(z.formation==='Tight / Condensed') z.formation='2x2 — Tight / Condensed';
+      if(z.targetLocation===undefined) z.targetLocation=z.targetSide||'N/A';
+      if(z.targetDepth===undefined) z.targetDepth='N/A';
+      if(z.coverageMode===undefined){
+        if(z.coverageSide==='Strongside Coverage'){z.coverageMode='Strongside Coverage';z.strongCoverage=z.coverage||'Unknown / Not confirmed';z.weakCoverage='';z.overallCoverage='';}
+        else if(z.coverageSide==='Weakside Coverage'){z.coverageMode='Weakside Coverage';z.weakCoverage=z.coverage||'Unknown / Not confirmed';z.strongCoverage='';z.overallCoverage='';}
+        else {z.coverageMode='Overall Coverage';z.overallCoverage=z.coverage||'Unknown / Not confirmed';z.strongCoverage='';z.weakCoverage='';}
+      }
+      if(z.overallMark===undefined) z.overallMark=null;
+      if(!Array.isArray(z.routes)) z.routes=[];
+      if(z.throwStatus===undefined) z.throwStatus='N/A';
+    });});});
+    return x;
+  }
+  function loadState(){
+    try {
+      // Native Android app reads the SQLite-backed phone database first.
+      const nativeRaw = window.AndroidStorage && typeof window.AndroidStorage.loadState === 'function'
+        ? window.AndroidStorage.loadState() : '';
+      const raw = (typeof nativeRaw === 'string' && nativeRaw.length) ? nativeRaw : localStorage.getItem(STORAGE_KEY);
+      if(!raw) return blankState();
+      const x=JSON.parse(raw); if(!x || !Array.isArray(x.prospects)) return blankState(); return normalizeState(x);
+    }
+    catch(e){ console.warn('Could not load saved scouting data',e); return blankState(); }
+  }
+  function saveState(){
+    try {
+      const serialized = JSON.stringify(state);
+      if(window.AndroidStorage && typeof window.AndroidStorage.saveState === 'function'){
+        const status = window.AndroidStorage.saveState(serialized);
+        if(status === 'OK'){
+          $('#saveStatus').textContent='● Saved to phone + Downloads backup';
+          $('#saveStatus').style.color='var(--accent)';
+        } else if(status === 'DB_ONLY'){
+          $('#saveStatus').textContent='● Saved on phone — backup mirror unavailable';
+          $('#saveStatus').style.color='var(--warn)';
+        } else {
+          throw new Error(String(status || 'Phone storage save failed'));
+        }
+      } else {
+        localStorage.setItem(STORAGE_KEY,serialized);
+        $('#saveStatus').textContent='● Saved in this browser';
+        $('#saveStatus').style.color='var(--accent)';
+      }
+    }
+    catch(e){ console.error('Could not save scouting data',e); $('#saveStatus').textContent='● Save failed — export backup'; $('#saveStatus').style.color='var(--danger)'; }
+    updateSelectors();
+  }
+  function currentProspect(){ return state.prospects.find(p=>p.id===state.activeProspectId) || null; }
+  function currentGame(){ const p=currentProspect(); return p?.games.find(g=>g.id===state.activeGameId) || null; }
+  function makeSelect(name,values,current,emptyLabel='Select…'){
+    return `<select name="${esc(name)}">${emptyLabel ? `<option value="">${esc(emptyLabel)}</option>`:''}${values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
+  }
+  function field(label,name,value='',type='text',placeholder=''){
+    return `<div class="field"><label>${esc(label)}</label><input name="${esc(name)}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"></div>`;
+  }
+  function updateSelectors(){
+    const ps=$('#activeProspect'),gs=$('#activeGame'); if(!ps||!gs) return;
+    ps.innerHTML='<option value="">Select prospect…</option>'+state.prospects.map(p=>`<option value="${esc(p.id)}" ${p.id===state.activeProspectId?'selected':''}>${esc(p.name)}${p.school?' · '+esc(p.school):''}</option>`).join('');
+    const p=currentProspect(); gs.innerHTML='<option value="">Select game…</option>'+(p?p.games.map(g=>`<option value="${esc(g.id)}" ${g.id===state.activeGameId?'selected':''}>${esc(g.opponent||'Opponent TBD')}${g.date?' · '+esc(g.date):''}</option>`).join(''):'');
+  }
+  function setView(view){ activeView=view; $$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===view)); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  function render(){ updateSelectors(); const main=$('#main');
+    if(activeView==='setup') main.innerHTML=renderSetup();
+    if(activeView==='log') main.innerHTML=renderLog();
+    if(activeView==='plays') main.innerHTML=renderPlays();
+    if(activeView==='summary') main.innerHTML=renderSummary();
+    if(activeView==='traits') main.innerHTML=renderTraits();
+  }
+  function renderSetup(){
+    const p=currentProspect(),g=currentGame();
+    const storageNote = window.AndroidStorage
+      ? 'Your scouting data is stored in the app’s on-phone database and mirrored to Downloads/QB Film Scout/QB_Film_Scout_AutoBackup.json whenever it saves.'
+      : 'Your work autosaves in this browser on this device. Export backups regularly because browser data can be cleared.';
+    const prospectCards=state.prospects.map(x=>`<div class="play-card"><div class="play-head"><strong>${esc(x.name)}</strong><span class="tag">${x.games.length} games</span></div><div class="play-meta">${esc(x.school||'College not entered')} · ${esc(x.year||'Year not entered')}${x.height?' · '+esc(x.height):''}${x.weight?' · '+esc(x.weight):''}</div><div class="btnrow"><button class="btn small primary" data-action="select-prospect" data-id="${esc(x.id)}">Open profile</button><button class="btn small" data-action="edit-prospect" data-id="${esc(x.id)}">Edit</button><button class="btn small danger" data-action="delete-prospect" data-id="${esc(x.id)}">Delete</button></div></div>`).join('');
+    return `<section class="card"><h2>Scouting Workspace</h2><p class="section-note">Create a prospect profile, then add each game you plan to evaluate. ${esc(storageNote)}</p>
+      ${!p?'<div class="notice">Start by creating your first quarterback profile. You can track multiple prospects in the same app.</div>':`<div class="statgrid"><div class="stat"><div class="k">Active prospect</div><div class="v" style="font-size:17px">${esc(p.name)}</div><div class="sub">${esc(p.school||'College not entered')}</div></div><div class="stat"><div class="k">Games in profile</div><div class="v">${p.games.length}</div></div><div class="stat"><div class="k">Plays logged</div><div class="v">${p.games.reduce((n,x)=>n+x.plays.length,0)}</div></div><div class="stat"><div class="k">Current game</div><div class="v" style="font-size:16px">${esc(g?.opponent||'Not selected')}</div></div></div>`}
+    </section>
+    <section class="card"><h2>${p?'Add a Prospect':'Create Your First Prospect'}</h2><form id="prospectForm"><div class="grid">${field('Prospect Name *','name','','text','e.g. Drew Mestemaker')}${field('College','school','','text','e.g. Oklahoma State')}${field('College Year','year','','text','e.g. Senior')}${field('Height','height','','text','e.g. 6\'4"')}${field('Weight (lbs)','weight','','number','e.g. 215')}</div><div class="field"><label>Prospect Notes</label><textarea name="notes" placeholder="Background, eligibility, general notes…"></textarea></div><button class="btn primary" type="submit">＋ Create Prospect</button></form></section>
+    ${p?`<section class="card"><h2>Add Game to ${esc(p.name)}</h2><form id="gameForm"><div class="grid">${field('Opponent *','opponent','','text','Opponent name')}${field('Game Date','date','','date')}${field('Final Score / Result','score','','text','e.g. OSU 49 – Kansas 47')}${field('Game Type','gameType','','text','Regular season / bowl / playoff')}${field('Opponent Defensive Quality','defQuality','','text','e.g. strong secondary; top-25 defence')}${field('Weather / Conditions','weather','','text','e.g. rain, wind, indoor')}</div><div class="field"><label>Game Context / Notes</label><textarea name="notes" placeholder="Injuries, offensive line context, opponent scheme, game situation…"></textarea></div><button class="btn primary" type="submit">＋ Create Game</button></form></section>`:''}
+    <section class="card"><h2>Your Prospects</h2>${prospectCards||'<div class="empty">No prospect profiles yet.</div>'}</section>
+    ${p?`<section class="card"><h2>Games — ${esc(p.name)}</h2>${p.games.map(x=>`<div class="play-card"><div class="play-head"><strong>${esc(x.opponent)}</strong><span class="tag">${x.plays.length} plays</span></div><div class="play-meta">${esc(x.date||'Date not set')} · ${esc(x.score||'Score not entered')} · ${esc(x.gameType||'Game type not set')}</div><div class="btnrow"><button class="btn small primary" data-action="select-game" data-id="${esc(x.id)}">Open game</button><button class="btn small" data-action="edit-game" data-id="${esc(x.id)}">Edit details</button><button class="btn small danger" data-action="delete-game" data-id="${esc(x.id)}">Delete</button></div></div>`).join('')||'<div class="empty">No games created for this prospect yet.</div>'}</section>`:''}
+    <section class="card"><h2>Backup & Export</h2><p class="section-note">${window.AndroidStorage?'A rolling backup is also written to Downloads/QB Film Scout. Use Download full backup before changing phones.':'Keep a backup before changing phones or clearing browser data.'}</p><div class="file-actions"><button class="btn primary" data-action="backup">Download full backup (.json)</button><button class="btn hidden" id="installButton" type="button">Install app</button><button class="btn" data-action="import">Restore backup</button><button class="btn" data-action="export-all-csv">Export all plays for Excel (.csv)</button>${p&&g?'<button class="btn" data-action="print-game">Print current game / Save PDF</button>':''}${p?'<button class="btn" data-action="print-prospect">Print prospect report / Save PDF</button>':''}</div><p class="hint">CSV files open in Excel. For PDF, choose “Save as PDF” in your browser’s print dialog.</p></section>`;
+  }
+  function getFormationBase(form){return String(form||'').split(' — ')[0];}
+  function defaultRouteSlots(form){return formationSlots[getFormationBase(form)]||formationSlots['Other / Custom'];}
+  function routeRow(receiver='X',route='Not charted',form='2x2 — Doubles (balanced)'){
+    const slots=defaultRouteSlots(form);const known=[...slots,...[['H2','Second slot'],['TE2','Second tight end'],['FB','Fullback'],['WR1','Wide receiver 1'],['WR2','Wide receiver 2'],['Slot','Additional slot'],['Other','Other / custom']]];
+    const seen=new Set();const options=known.filter(([v])=>!seen.has(v)&&seen.add(v));if(!options.some(([v])=>v===receiver))options.push([receiver,'Custom receiver']);
+    return `<div class="route-row"><select name="routeReceiver[]" aria-label="Receiver">${options.map(([v,l])=>`<option value="${esc(v)}" ${v===receiver?'selected':''}>${esc(v)} — ${esc(l)}</option>`).join('')}</select><select name="routeName[]" aria-label="Route / assignment">${routeOptions.map(v=>`<option value="${esc(v)}" ${v===route?'selected':''}>${esc(v)}</option>`).join('')}</select><button class="remove" type="button" data-action="remove-route" aria-label="Remove route">×</button></div>`;
+  }
+  function coverageSelect(name,current){
+    const savedExtra=current&&!coverageOptions.includes(current)?`<optgroup label="Saved / Legacy Value"><option value="${esc(current)}" selected>${esc(current)}</option></optgroup>`:'';
+    return `<select name="${name}">${coverageGroups.map(group=>`<optgroup label="${esc(group.label)}">${group.values.map(v=>`<option value="${esc(v)}" ${current===v?'selected':''}>${esc(v)}</option>`).join('')}</optgroup>`).join('')}${savedExtra}</select>`;
+  }
+  function renderLog(){
+    const g=currentGame(),p=currentProspect(); if(!p) return '<section class="card"><div class="empty">Create or select a prospect first.</div></section>';
+    if(!g) return '<section class="card"><div class="empty">Create or select a game for this prospect before logging plays.</div><div class="btnrow"><button class="btn primary" data-action="go-setup">Go to Setup</button></div></section>';
+    const existing=editingPlayId?g.plays.find(x=>x.id===editingPlayId):null;
+    const val=(key,def='')=>esc(existing?.[key]??def);
+    const traitVal=k=>existing?.traits?.[k]??0;
+    const depthVals=['Behind The Line','Short (0–9)','Intermediate (10–19)','Deep (20+)','N/A'];
+    const locationVals=['Left','Middle','Right','N/A'];
+    const routeList=existing?.routes?.length?existing.routes:defaultRouteSlots(existing?.formation||'2x2 — Doubles (balanced)').map(([receiver])=>({receiver,route:'Not charted'}));
+    const selectedFormation=existing?.formation||'2x2 — Doubles (balanced)';
+    const availableFormations=[...formationOptions];if(existing?.formation&&!availableFormations.includes(existing.formation))availableFormations.push(existing.formation);
+    const coverageMode=existing?.coverageMode||'Overall Coverage';
+    const alignmentOptions=['Under Center','Under Center — Singleback','I-Formation / Under Center','Split Back','Shotgun','Shotgun — RB Offset Left','Shotgun — RB Offset Right','Shotgun — Split Backs','Pistol','Pistol — Offset Back','Empty Shotgun','Wildcat / Direct Snap','Other / Unclear'];
+    if(existing?.alignment&&!alignmentOptions.includes(existing.alignment))alignmentOptions.push(existing.alignment);
+    const selectField=(label,name,options,current,blank='')=>`<div class="field"><label>${label}</label>${makeSelect(name,options,current,blank)}</div>`;
+    const radioField=(label,name,options,current)=>`<div class="field"><label>${label}</label><div class="inline-options">${options.map(v=>`<label class="pill-option"><input type="radio" name="${name}" value="${esc(v)}" ${current===v?'checked':''}>${esc(v)}</label>`).join('')}</div></div>`;
+    const routeNARows=routeList.map(r=>({...r,route:'N/A'}));
+    const showRoutes=['Designed Run','Read Option'].includes(existing?.playType)?routeNARows:routeList;
+    return `<section class="card"><h2>${editingPlayId?'Edit Play':'Log a Play'} — ${esc(g.opponent)}</h2><p class="section-note">One entry per quarterback snap. Record what the film confirms; use Unknown or N/A rather than guessing.</p>
+    <form id="playForm"><div class="grid">${field('Quarter / Time','clock',val('clock'),'text','e.g. Q2 08:42')}${field('Down & Distance','downDistance',val('downDistance'),'text','e.g. 3rd & 7')}${field('Defensive Look, Pre-Snap','defLook',val('defLook'),'text','e.g. 4-2-5, two-high shell')}${field('Defensive Look, Pressure / Front','front',val('front'),'text','e.g. 4-down, mugged A-gaps, simulated pressure')}</div>
+    <h3>Target Area</h3><p class="section-note">Choose N/A when the snap is a QB run with no intended pass target. Behind-the-line targets include screens and quick throws.</p><div class="grid">${selectField('Target Depth','targetDepth',depthVals,val('targetDepth','Short (0–9)'))}${selectField('Target Location','targetLocation',locationVals,val('targetLocation','Middle'))}</div>
+    <div class="grid">${radioField('Pocket Condition','pressure',['Clean','Pressured'],val('pressure','Clean'))}${selectField('Blitzed?','blitz',['Yes','No','Unclear'],val('blitz','No'))}</div>
+    <div class="grid">${selectField('Play Type','playType',['Dropback','Play Action','RPO','Screen','Designed Run','SRO','Read Option'],val('playType','Dropback'))}${selectField('QB Alignment','alignment',alignmentOptions,val('alignment','Shotgun'))}${selectField('Formation / Receiver Distribution','formation',availableFormations,val('formation','2x2 — Doubles (balanced)'))}</div>
+    <h3>Coverage</h3><p class="section-note">Choose one coverage view. Overall Coverage replaces the separate strongside and weakside fields.</p>
+    ${selectField('Coverage Charting Mode','coverageMode',['Strongside Coverage','Weakside Coverage','Overall Coverage'],val('coverageMode','Overall Coverage'))}
+    <div id="strongCoverageField" class="field ${coverageMode==='Strongside Coverage'?'':'hidden'}"><label>Strongside Coverage</label>${coverageSelect('strongCoverage',existing?.strongCoverage||((existing?.coverageSide==='Strongside Coverage')?existing.coverage:'Unknown / Not confirmed'))}</div>
+    <div id="weakCoverageField" class="field ${coverageMode==='Weakside Coverage'?'':'hidden'}"><label>Weakside Coverage</label>${coverageSelect('weakCoverage',existing?.weakCoverage||((existing?.coverageSide==='Weakside Coverage')?existing.coverage:'Unknown / Not confirmed'))}</div>
+    <div id="overallCoverageField" class="field ${coverageMode==='Overall Coverage'?'':'hidden'}"><label>Overall Coverage</label>${coverageSelect('overallCoverage',existing?.overallCoverage||existing?.coverage||'Unknown / Not confirmed')}</div>
+    <h3>Offensive Playcall — Individual Routes</h3><p class="section-note">Receiver slots are pre-populated from the selected formation. The labels describe alignment, not a guaranteed offensive position assignment. Change receiver slots or routes to match the film.</p><div id="routeRows">${showRoutes.map(r=>routeRow(r.receiver,r.route||'Not charted',selectedFormation)).join('')}</div><div class="btnrow"><button class="btn small" type="button" data-action="add-route">＋ Add receiver / route</button><button class="btn small ghost" type="button" data-action="reset-routes">Reset slots for formation</button></div>
+    <h3>Result</h3><div class="grid">${selectField('Play Result','result',['Completion','Incompletion','Touchdown','Interception','Sack','Run','Penalty'],val('result','Completion'))}${field('Yards Gained / Lost','yards',val('yards'),'text','e.g. 12, -5 or N/B')}</div>
+    ${radioField('Throw Evaluation','throwStatus',['On-Target','Catchable','Miss','Throwaway','N/A'],val('throwStatus','On-Target'))}
+    <h3>Overall Mark — Grade This Play</h3><p class="section-note">Rate the overall quarterback rep from -2 to +2. This mark is averaged across the game and converted to a letter grade. It is separate from the five trait scores below.</p>
+    <div class="field"><label>Overall Mark</label><select name="overallMark" required>${markOptions.map(n=>`<option value="${n}" ${(existing?.overallMark??0)===n?'selected':''}>${n>0?'+'+n:n}${n===0?' — Neutral':n===2?' — Exceptional':n===1?' — Positive':n===-1?' — Negative':' — Major Negative'}</option>`).join('')}</select></div>
+    <h3>Traits — Rate Each From -2 to +2</h3><p class="section-note">These are independent play-level trait grades. They do not affect the Overall Mark or game letter grade.</p><div class="grid three">${traitDefs.map(([k,label])=>`<div class="field"><label>${label}</label><select name="trait_${k}">${[-2,-1,0,1,2].map(n=>`<option value="${n}" ${traitVal(k)===n?'selected':''}>${n>0?'+'+n:n}</option>`).join('')}</select></div>`).join('')}</div>
+    <div class="field"><label>Notes</label><textarea name="notes" placeholder="What did the QB see? Was a read missed? Was the pocket usable? Explain the overall mark and trait grades…">${val('notes')}</textarea></div>
+    <div class="btnrow"><button class="btn primary" type="submit">${editingPlayId?'Save Changes':'＋ Save Play'}</button>${editingPlayId?'<button class="btn" type="button" data-action="cancel-edit">Cancel</button>':''}</div></form></section>`;
+  }
+
+  function resultCount(g,r){return g.plays.filter(p=>p.result===r).length;}
+  function playYards(p){return num(p.yards);}
+  function averageTraits(plays,key){const values=plays.map(p=>p.traits?.[key]).filter(v=>Number.isFinite(v));return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;}
+  function averageMark(plays){const values=plays.map(p=>p.overallMark).filter(v=>Number.isFinite(v));return values.length?values.reduce((a,b)=>a+b,0)/values.length:null;}
+  function letterGrade(n){if(n===null)return '—';if(n>=1.5)return 'A';if(n>=1.25)return 'A−';if(n>=1)return 'B+';if(n>=.75)return 'B';if(n>=.5)return 'B−';if(n>=.25)return 'C+';if(n>-.25)return 'C';if(n>-.5)return 'C−';if(n>-.75)return 'D+';if(n>-1)return 'D';if(n>-1.25)return 'D−';return 'F';}
+  function fmtAvg(n){return n===null?'—':`${n>0?'+':''}${n.toFixed(2)}`;}
+  function signed(n){return n>0?`+${n}`:`${n}`;}
+  function isPassAttempt(p){return ['Completion','Incompletion','Interception'].includes(p.result)||(p.result==='Touchdown'&&p.throwStatus!=='N/A');}
+  function isPassCompletion(p){return p.result==='Completion'||(p.result==='Touchdown'&&p.throwStatus!=='N/A');}
+  function renderPlays(){
+    const g=currentGame();if(!g)return '<section class="card"><div class="empty">Select a prospect and game to view plays.</div></section>';
+    return `<section class="card"><h2>Logged Plays — ${esc(g.opponent)}</h2><p class="section-note">${g.plays.length} entries · Most recent play appears last. Edit any entry to correct or complete its charting.</p>${g.plays.length?g.plays.map((p,i)=>{const cov=p.coverageMode==='Strongside Coverage'?`Strongside: ${p.strongCoverage||p.coverage||'—'}`:p.coverageMode==='Weakside Coverage'?`Weakside: ${p.weakCoverage||p.coverage||'—'}`:`Overall: ${p.overallCoverage||p.coverage||'—'}`;return `<div class="play-card"><div class="play-head"><strong>Play ${i+1}${p.clock?' · '+esc(p.clock):''}</strong><span class="tag ${['Interception','Sack'].includes(p.result)?'bad':p.result==='Touchdown'?'good':''}">${esc(p.result)}</span></div><div class="play-meta">${esc(p.playType)} · ${esc(p.alignment)} · ${esc(p.formation)} · ${esc(p.downDistance||'Down/distance n/a')}</div><div class="play-meta">Pre-snap: ${esc(p.defLook||'Not entered')} · Pressure/front: ${esc(p.front||'Not entered')}</div><div class="play-meta">Target: ${esc(p.targetDepth||'N/A')} / ${esc(p.targetLocation||p.targetSide||'N/A')} · ${esc(p.pressure)} · Blitz: ${esc(p.blitz)} · Yards: ${esc(p.yards||'Not entered')}</div><div class="play-meta">${esc(p.coverageMode||'Overall Coverage')}: ${esc(cov)}</div><div class="play-meta">Routes: ${p.routes?.map(r=>`${esc(r.receiver)}: ${esc(r.route)}`).join(' · ')||'Not charted'}</div><div class="play-meta">Throw: ${esc(p.throwStatus)} · Overall Mark: ${p.overallMark===null||p.overallMark===undefined?'Not graded':signed(p.overallMark)} · Traits: ${traitDefs.map(([k,l])=>`${l} ${signed(p.traits?.[k]??0)}`).join(' / ')}</div>${p.notes?`<div class="play-notes">${esc(p.notes)}</div>`:''}<div class="btnrow"><button class="btn small" data-action="edit-play" data-id="${esc(p.id)}">Edit</button><button class="btn small danger" data-action="delete-play" data-id="${esc(p.id)}">Delete</button></div></div>`}).join(''):'<div class="empty">No plays logged yet. Tap Log Play to start charting.</div>'}</section>`;
+  }
+  function renderSummary(){
+    const g=currentGame(),p=currentProspect();if(!p||!g)return '<section class="card"><div class="empty">Select a prospect and game to view the game summary.</div></section>';
+    const plays=g.plays,attempts=plays.filter(isPassAttempt).length,completions=plays.filter(isPassCompletion).length;
+    const allYards=plays.map(playYards).filter(x=>x!==null).reduce((a,b)=>a+b,0);
+    const passYards=plays.filter(x=>isPassCompletion(x)).map(playYards).filter(x=>x!==null).reduce((a,b)=>a+b,0);
+    const rushPlays=plays.filter(x=>x.result==='Run'||(x.result==='Touchdown'&&x.throwStatus==='N/A'));
+    const rushYards=rushPlays.map(playYards).filter(x=>x!==null).reduce((a,b)=>a+b,0);
+    const sackYards=plays.filter(x=>x.result==='Sack').map(playYards).filter(x=>x!==null).reduce((a,b)=>a+b,0);
+    const pct=attempts?(100*completions/attempts).toFixed(1)+'%':'—';
+    const mark=averageMark(plays),graded=plays.filter(x=>Number.isFinite(x.overallMark)).length;
+    const row=(label,n)=>`<tr><td>${esc(label)}</td><td>${esc(n)}</td></tr>`;
+    const countValues=values=>values.map(v=>row(v,plays.filter(x=>x===v).length)).join('');
+    const countBy=(getter,values)=>values.map(v=>row(v,plays.filter(x=>getter(x)===v).length)).join('');
+    const markDist=[-2,-1,0,1,2].map(n=>row(signed(n),plays.filter(x=>x.overallMark===n).length)).join('');
+    const covCount=mode=>plays.filter(x=>x.coverageMode===mode).length;
+    const covVal=(x,mode)=>mode==='Strongside Coverage'?(x.strongCoverage||'Unknown'):mode==='Weakside Coverage'?(x.weakCoverage||'Unknown'):(x.overallCoverage||x.coverage||'Unknown');
+    const allCoverage=[...new Set(plays.map(x=>covVal(x,x.coverageMode||'Overall Coverage')))].filter(Boolean);
+    const textCounts=values=>{const counts={};values.map(v=>String(v||'').trim()).filter(Boolean).forEach(v=>counts[v]=(counts[v]||0)+1);return Object.entries(counts).sort((a,b)=>b[1]-a[1]);};
+    const preSnapCounts=textCounts(plays.map(x=>x.defLook));const frontCounts=textCounts(plays.map(x=>x.front));
+    const routeCounts=textCounts(plays.flatMap(x=>(x.routes||[]).filter(r=>r.route&&r.route!=='Not charted'&&r.route!=='N/A').map(r=>`${r.receiver}: ${r.route}`)));
+    const routeCount=plays.reduce((n,x)=>n+(x.routes||[]).filter(r=>r.route&&r.route!=='Not charted'&&r.route!=='N/A').length,0);
+    const pctStat=n=>attempts?(100*n/attempts).toFixed(1)+'%':'—';
+    return `<section class="card"><h2>Detailed Game Summary — ${esc(g.opponent)}</h2><div class="play-meta">${esc(g.date||'Date not entered')} · ${esc(g.score||'Score not entered')} · ${esc(g.gameType||'Game type not entered')}</div>
+      <div class="statgrid"><div class="stat"><div class="k">Plays charted</div><div class="v">${plays.length}</div></div><div class="stat"><div class="k">Pass completion rate*</div><div class="v">${pct}</div><div class="sub">${completions}/${attempts} charted attempts</div></div><div class="stat"><div class="k">Pass yards logged</div><div class="v">${passYards}</div></div><div class="stat"><div class="k">Run yards logged</div><div class="v">${rushYards}</div></div></div>
+      <div class="statgrid"><div class="stat"><div class="k">Total numeric yards</div><div class="v">${allYards}</div></div><div class="stat"><div class="k">Yards per charted snap</div><div class="v">${plays.length?(allYards/plays.length).toFixed(1):'—'}</div></div><div class="stat"><div class="k">Sack yards logged</div><div class="v">${sackYards}</div></div><div class="stat"><div class="k">Routes charted</div><div class="v">${routeCount}</div></div></div>
+      <p class="hint">*Pass attempts are identified from the result and Throw Evaluation field. Running touchdowns marked N/A are treated as rushing plays. These are charted-film totals, not official box-score statistics.</p>
+      <h3>Overall Mark — Game Grade</h3><div class="statgrid"><div class="stat"><div class="k">Average Overall Mark</div><div class="v">${fmtAvg(mark)}</div><div class="sub">${graded} of ${plays.length} plays graded</div></div><div class="stat"><div class="k">Letter Grade</div><div class="v">${letterGrade(mark)}</div><div class="sub">Based on -2 to +2 average</div></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Overall Mark</th><th>Count</th></tr></thead><tbody>${markDist}</tbody></table></div>
+      <h3>Result Breakdown</h3><div class="table-wrap"><table><thead><tr><th>Result</th><th>Count</th></tr></thead><tbody>${['Completion','Incompletion','Touchdown','Interception','Sack','Run','Penalty'].map(r=>row(r,resultCount(g,r))).join('')}</tbody></table></div>
+      <h3>Throw Evaluation</h3><div class="table-wrap"><table><thead><tr><th>Throw Grade</th><th>Count</th><th>Share of attempts</th></tr></thead><tbody>${['On-Target','Catchable','Miss','Throwaway','N/A'].map(t=>{const n=plays.filter(x=>x.throwStatus===t).length;return `<tr><td>${t}</td><td>${n}</td><td>${pctStat(n)}</td></tr>`}).join('')}</tbody></table></div>
+      <h3>Pressure & Blitz Situations</h3><div class="table-wrap"><table><thead><tr><th>Situation</th><th>Count</th></tr></thead><tbody>${row('Clean pocket',plays.filter(x=>x.pressure==='Clean').length)}${row('Pressured',plays.filter(x=>x.pressure==='Pressured').length)}${row('Blitzed',plays.filter(x=>x.blitz==='Yes').length)}${row('Not blitzed',plays.filter(x=>x.blitz==='No').length)}${row('Blitz unclear',plays.filter(x=>x.blitz==='Unclear').length)}</tbody></table></div>
+      <h3>Play Type Breakdown</h3><div class="table-wrap"><table><thead><tr><th>Play Type</th><th>Count</th></tr></thead><tbody>${['Dropback','Play Action','RPO','Screen','Designed Run','SRO','Read Option'].map(t=>row(t,plays.filter(x=>x.playType===t).length)).join('')}</tbody></table></div>
+      <h3>Defensive Looks Charted</h3><div class="table-wrap"><table><thead><tr><th>Pre-Snap Defensive Look</th><th>Count</th></tr></thead><tbody>${preSnapCounts.map(([v,n])=>row(v,n)).join('')||'<tr><td colspan="2">No defensive looks recorded.</td></tr>'}</tbody></table></div><div class="table-wrap"><table><thead><tr><th>Pressure / Front Look</th><th>Count</th></tr></thead><tbody>${frontCounts.map(([v,n])=>row(v,n)).join('')||'<tr><td colspan="2">No pressure/front looks recorded.</td></tr>'}</tbody></table></div>
+      <h3>Route / Offensive Playcall Breakdown</h3><div class="table-wrap"><table><thead><tr><th>Receiver Route / Assignment</th><th>Count</th></tr></thead><tbody>${routeCounts.map(([v,n])=>row(v,n)).join('')||'<tr><td colspan="2">No routes charted.</td></tr>'}</tbody></table></div>
+      <h3>Target Depth & Location</h3><div class="table-wrap"><table><thead><tr><th>Target Depth</th><th>Count</th></tr></thead><tbody>${['Behind The Line','Short (0–9)','Intermediate (10–19)','Deep (20+)','N/A'].map(t=>row(t,plays.filter(x=>x.targetDepth===t).length)).join('')}</tbody></table></div><div class="table-wrap"><table><thead><tr><th>Target Location</th><th>Count</th></tr></thead><tbody>${['Left','Middle','Right','N/A'].map(t=>row(t,plays.filter(x=>(x.targetLocation||x.targetSide)===t).length)).join('')}</tbody></table></div>
+      <h3>Coverage Charting</h3><div class="table-wrap"><table><thead><tr><th>Coverage Mode</th><th>Count</th></tr></thead><tbody>${row('Strongside Coverage',covCount('Strongside Coverage'))}${row('Weakside Coverage',covCount('Weakside Coverage'))}${row('Overall Coverage',covCount('Overall Coverage'))}</tbody></table></div>${allCoverage.length?`<div class="table-wrap"><table><thead><tr><th>Coverage Called</th><th>Count</th></tr></thead><tbody>${allCoverage.map(c=>row(c,plays.filter(x=>covVal(x,x.coverageMode||'Overall Coverage')===c).length)).join('')}</tbody></table></div>`:''}
+      <h3>QB Alignment & Offensive Formation</h3><div class="table-wrap"><table><thead><tr><th>Alignment</th><th>Count</th></tr></thead><tbody>${['Under Center','Under Center — Singleback','I-Formation / Under Center','Split Back','Shotgun','Shotgun — RB Offset Left','Shotgun — RB Offset Right','Shotgun — Split Backs','Pistol','Pistol — Offset Back','Empty Shotgun','Wildcat / Direct Snap','Other / Unclear'].map(t=>row(t,plays.filter(x=>x.alignment===t).length)).join('')}</tbody></table></div><div class="table-wrap"><table><thead><tr><th>Formation / Receiver Distribution</th><th>Count</th></tr></thead><tbody>${formationOptions.map(t=>row(t,plays.filter(x=>x.formation===t).length)).join('')}</tbody></table></div>
+      <h3>Play-Level Traits Summary</h3><p class="section-note">These averages are descriptive trait tags only. They do not contribute to the overall game mark.</p><div class="table-wrap"><table><thead><tr><th>Trait</th><th>Average (-2 to +2)</th></tr></thead><tbody>${traitDefs.map(([k,label])=>row(label,fmtAvg(averageTraits(plays,k)))).join('')}</tbody></table></div>
+      <h3>Letter Grade Scale</h3><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Average Overall Mark</th></tr></thead><tbody>${[['A','+1.50 to +2.00'],['A−','+1.25 to +1.49'],['B+','+1.00 to +1.24'],['B','+0.75 to +0.99'],['B−','+0.50 to +0.74'],['C+','+0.25 to +0.49'],['C','−0.25 < average < +0.25'],['C−','−0.50 < average ≤ −0.25'],['D+','−0.75 < average ≤ −0.50'],['D','−1.00 < average ≤ −0.75'],['D−','−1.25 < average ≤ −1.00'],['F','−2.00 to −1.25']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
+      <h3>Context</h3><p class="play-meta"><strong>Defensive quality:</strong> ${esc(g.defQuality||'Not entered')}<br><strong>Weather:</strong> ${esc(g.weather||'Not entered')}<br><strong>Game notes:</strong> ${esc(g.notes||'None')}</p>
+      <div class="btnrow no-print"><button class="btn" data-action="export-game-csv">Export this game's plays (.csv)</button><button class="btn primary" data-action="print-game">Print / Save game as PDF</button></div></section>`;
+  }
+
+  function renderTraits(){
+    const p=currentProspect();if(!p)return '<section class="card"><div class="empty">Create or select a prospect to see trait summaries.</div></section>';
+    const all=p.games.flatMap(g=>g.plays.map(x=>({...x,gameName:g.opponent,gameId:g.id})));
+    const boxes=traitDefs.map(([k,label])=>{const avg=averageTraits(all,k),dist=[-2,-1,0,1,2].map(n=>all.filter(x=>x.traits?.[k]===n).length);const score=avg===null?0:((avg+2)/4)*100;return `<div class="trait-box"><strong>${label}</strong><div class="trait-average">${fmtAvg(avg)}</div><div class="bars"><span style="width:${score}%"></span></div><div class="hint">${all.length} rated plays · ${dist.map((n,i)=>`${[-2,-1,0,1,2][i]>0?'+':''}${[-2,-1,0,1,2][i]}: ${n}`).join(' · ')}</div></div>`}).join('');
+    const gameRows=p.games.map(g=>`<tr><td>${esc(g.opponent)}</td><td>${g.plays.length}</td>${traitDefs.map(([k])=>`<td>${fmtAvg(averageTraits(g.plays,k))}</td>`).join('')}</tr>`).join('');
+    return `<section class="card"><h2>Traits Summary — ${esc(p.name)}</h2><p class="section-note">Average play-level grades across all games in this prospect profile. Each trait is measured from -2 to +2; these are not the weighted overall prospect grades.</p><div class="trait-grid">${boxes||'<div class="empty">No plays charted yet.</div>'}</div><h3>Game-by-Game Trait Averages</h3><div class="table-wrap"><table><thead><tr><th>Game</th><th>Plays</th>${traitDefs.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${gameRows||'<tr><td colspan="7">No games yet.</td></tr>'}</tbody></table></div><div class="btnrow no-print"><button class="btn" data-action="export-traits-csv">Export traits summary (.csv)</button><button class="btn primary" data-action="print-prospect">Print prospect report / Save PDF</button></div></section>`;
+  }
+  function showToast(message){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.style.cssText='position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#e8fff7;color:#09241d;padding:10px 14px;border-radius:12px;z-index:30;font-weight:700;font-size:12px;box-shadow:0 8px 25px #0006;max-width:90%;text-align:center';document.body.append(el)}el.textContent=message;el.style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.style.display='none',2300)}
+  function download(name,content,type){
+    if(window.AndroidStorage && typeof window.AndroidStorage.saveDownload === 'function'){
+      const result = window.AndroidStorage.saveDownload(name,type,String(content));
+      if(result === 'OK') showToast(`Saved to Downloads/QB Film Scout: ${name}`);
+      else showToast('Could not write the export to Downloads. Your main app database is still separate.');
+      return;
+    }
+    const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  function backup(){download('QB_Film_Scout_Backup_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(state,null,2),'application/json');showToast('Backup downloaded. Keep it somewhere safe.');}
+  function csvCell(x){const s=String(x??'');return '"'+s.replace(/"/g,'""')+'"';}
+  function playsCsv(g,p){const rows=[['Prospect','College','Opponent','Game Date','Play #','Clock','Down & Distance','Defensive Look Pre-Snap','Defensive Look Pressure / Front','Target Depth','Target Location','Pocket Condition','Blitz','Play Type','Coverage Mode','Strongside Coverage','Weakside Coverage','Overall Coverage','QB Alignment','Formation / Receiver Distribution','Receiver Routes','Result','Yards','Throw Evaluation','Overall Mark','Decision Making','Processing','Accuracy','Ball Placement','Pocket Presence','Notes']];g.plays.forEach((x,i)=>rows.push([p.name,p.school,g.opponent,g.date,i+1,x.clock,x.downDistance,x.defLook,x.front,x.targetDepth,x.targetLocation||x.targetSide,x.pressure,x.blitz,x.playType,x.coverageMode||x.coverageSide,x.strongCoverage,x.weakCoverage,x.overallCoverage||x.coverage,x.alignment,x.formation,(x.routes||[]).map(r=>r.receiver+': '+r.route).join(' | '),x.result,x.yards,x.throwStatus,x.overallMark,x.traits?.decision,x.traits?.processing,x.traits?.accuracy,x.traits?.placement,x.traits?.pocket,x.notes]));return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');}
+  function exportGame(){const p=currentProspect(),g=currentGame();if(!p||!g)return;download(`${safeName(p.name)}_${safeName(g.opponent)}_Plays.csv`,playsCsv(g,p),'text/csv;charset=utf-8');showToast('Game plays exported for Excel.');}
+  function exportAll(){const p=currentProspect();const prospects=p?[p]:state.prospects;const rows=[['Prospect','College','Opponent','Game Date','Play #','Clock','Down & Distance','Defensive Look Pre-Snap','Defensive Look Pressure / Front','Target Depth','Target Location','Pocket Condition','Blitz','Play Type','Coverage Mode','Strongside Coverage','Weakside Coverage','Overall Coverage','QB Alignment','Formation / Receiver Distribution','Receiver Routes','Result','Yards','Throw Evaluation','Overall Mark','Decision Making','Processing','Accuracy','Ball Placement','Pocket Presence','Notes']];prospects.forEach(pr=>pr.games.forEach(g=>g.plays.forEach((x,i)=>rows.push([pr.name,pr.school,g.opponent,g.date,i+1,x.clock,x.downDistance,x.defLook,x.front,x.targetDepth,x.targetLocation||x.targetSide,x.pressure,x.blitz,x.playType,x.coverageMode||x.coverageSide,x.strongCoverage,x.weakCoverage,x.overallCoverage||x.coverage,x.alignment,x.formation,(x.routes||[]).map(r=>r.receiver+': '+r.route).join(' | '),x.result,x.yards,x.throwStatus,x.overallMark,x.traits?.decision,x.traits?.processing,x.traits?.accuracy,x.traits?.placement,x.traits?.pocket,x.notes]))));download('QB_Film_Scout_All_Plays.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');showToast('All play logs exported for Excel.');}
+  function exportTraits(){const p=currentProspect();if(!p)return;const rows=[['Prospect','College','Game','Play Count',...traitDefs.map(x=>x[1])]];p.games.forEach(g=>rows.push([p.name,p.school,g.opponent,g.plays.length,...traitDefs.map(([k])=>averageTraits(g.plays,k)??'')]));rows.push([p.name,p.school,'ALL GAMES',p.games.reduce((n,g)=>n+g.plays.length,0),...traitDefs.map(([k])=>averageTraits(p.games.flatMap(g=>g.plays),k)??'')]);download(`${safeName(p.name)}_Traits_Summary.csv`,'\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');showToast('Trait summary exported for Excel.');}
+  function safeName(s){return String(s||'QB').replace(/[^a-z0-9-_]+/gi,'_').replace(/^_+|_+$/g,'');}
+  function printReport(mode){const p=currentProspect(),g=currentGame();if(!p)return;const chosen=mode==='game'?(g?[g]:[]):p.games;if(!chosen.length){showToast('No game to print yet.');return;}const title=mode==='game'?`${p.name} — ${g.opponent}`:`${p.name} — Prospect Scouting Report`;
+    const styles='<style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:23px}h2{font-size:17px;margin-top:25px}h3{font-size:14px}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11px}td,th{padding:7px;border:1px solid #bbb;text-align:left}th{background:#eee}.muted{color:#555;font-size:12px}.play{border:1px solid #bbb;padding:9px;margin:8px 0;break-inside:avoid}.note{white-space:pre-wrap}.pagebreak{break-before:page}@media print{button{display:none}}</style>';
+    let html=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>${styles}</head><body><h1>${esc(title)}</h1><p class="muted">College: ${esc(p.school||'Not entered')} · Year: ${esc(p.year||'Not entered')} · Generated ${new Date().toLocaleString()}</p>`;
+    chosen.forEach((x,idx)=>{const attempts=x.plays.filter(isPassAttempt).length,cmp=x.plays.filter(isPassCompletion).length,avg=averageMark(x.plays);html+=`${idx?'<div class="pagebreak"></div>':''}<h2>${esc(x.opponent)} — ${esc(x.date||'Date not entered')}</h2><p class="muted">${esc(x.score||'Score not entered')} · ${esc(x.gameType||'')} · Defensive quality: ${esc(x.defQuality||'Not entered')} · Weather: ${esc(x.weather||'Not entered')}</p><h3>Game Summary</h3><p>Plays charted: ${x.plays.length} · Charted completion rate: ${attempts?(cmp/attempts*100).toFixed(1)+'%':'—'} (${cmp}/${attempts}) · Interceptions: ${resultCount(x,'Interception')} · Sacks: ${resultCount(x,'Sack')} · Touchdowns: ${resultCount(x,'Touchdown')} · Runs: ${resultCount(x,'Run')}</p><h3>Overall Mark</h3><p>Average play mark: ${fmtAvg(avg)} · Letter grade: <strong>${letterGrade(avg)}</strong> · Marked plays: ${x.plays.filter(z=>Number.isFinite(z.overallMark)).length}/${x.plays.length}</p><h3>Trait Averages (-2 to +2)</h3><table><tr>${traitDefs.map(([,l])=>`<th>${esc(l)}</th>`).join('')}</tr><tr>${traitDefs.map(([k])=>`<td>${fmtAvg(averageTraits(x.plays,k))}</td>`).join('')}</tr></table><h3>Play Log</h3>`;
+      x.plays.forEach((z,i)=>{const coverageText=z.coverageMode==='Strongside Coverage'?`Strongside: ${z.strongCoverage||z.coverage||'—'}`:z.coverageMode==='Weakside Coverage'?`Weakside: ${z.weakCoverage||z.coverage||'—'}`:`Overall: ${z.overallCoverage||z.coverage||'—'}`;html+=`<div class="play"><strong>Play ${i+1} ${esc(z.clock||'')}</strong> — ${esc(z.result)} · ${esc(z.playType)} · ${esc(z.downDistance||'')}<br><span class="muted">Pre-snap look: ${esc(z.defLook||'—')} · Pressure/front: ${esc(z.front||'—')}</span><br><span class="muted">Target: ${esc(z.targetDepth||'N/A')} / ${esc(z.targetLocation||z.targetSide||'N/A')} · ${esc(z.pressure)} · Blitz: ${esc(z.blitz)} · Yards: ${esc(z.yards||'Not entered')}</span><br><span class="muted">${esc(z.coverageMode||'Overall Coverage')}: ${esc(coverageText)}</span><br><span class="muted">Routes: ${(z.routes||[]).map(r=>esc(r.receiver)+': '+esc(r.route)).join(' | ')}</span><br><span class="muted">Throw: ${esc(z.throwStatus)} · Overall Mark: ${z.overallMark===null||z.overallMark===undefined?'—':signed(z.overallMark)} · Traits: ${traitDefs.map(([k,l])=>l+' '+signed(z.traits?.[k]??0)).join(' · ')}</span>${z.notes?`<p class="note">${esc(z.notes)}</p>`:''}</div>`})+`<p class="note"><strong>Game notes:</strong> ${esc(x.notes||'None')}</p>`;});
+    if(mode==='prospect'){const all=p.games.flatMap(x=>x.plays),avg=averageMark(all);html+=`<div class="pagebreak"></div><h2>Overall Prospect Trait Summary</h2><table><tr>${traitDefs.map(([,l])=>`<th>${esc(l)}</th>`).join('')}</tr><tr>${traitDefs.map(([k])=>`<td>${fmtAvg(averageTraits(all,k))}</td>`).join('')}</tr></table><h2>Game Inventory</h2><table><tr><th>Opponent</th><th>Date</th><th>Plays charted</th><th>Average mark</th><th>Letter grade</th><th>Interceptions</th><th>Sacks</th></tr>${p.games.map(x=>{const m=averageMark(x.plays);return `<tr><td>${esc(x.opponent)}</td><td>${esc(x.date||'')}</td><td>${x.plays.length}</td><td>${fmtAvg(m)}</td><td>${letterGrade(m)}</td><td>${resultCount(x,'Interception')}</td><td>${resultCount(x,'Sack')}</td></tr>`}).join('')}</table><h2>Overall play-mark average</h2><p>${fmtAvg(avg)} · ${letterGrade(avg)}</p>`;}
+    html+='<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>';
+    if(window.AndroidStorage && typeof window.AndroidStorage.printHtml === 'function'){
+      window.AndroidStorage.printHtml(title,html);
+      return;
+    }
+    const w=window.open('','_blank');if(!w){showToast('Allow pop-ups to open the printable report.');return;}w.document.open();w.document.write(html);w.document.close();
+  }
+  function addProspect(form){const d=new FormData(form),name=(d.get('name')||'').trim();if(!name){showToast('Enter a prospect name.');return;}const p={id:uid(),name,school:(d.get('school')||'').trim(),year:(d.get('year')||'').trim(),height:(d.get('height')||'').trim(),weight:(d.get('weight')||'').trim(),notes:(d.get('notes')||'').trim(),games:[]};state.prospects.push(p);state.activeProspectId=p.id;state.activeGameId=null;saveState();render();showToast('Prospect created and saved.');}
+  function addGame(form){const p=currentProspect();if(!p)return;const d=new FormData(form),opponent=(d.get('opponent')||'').trim();if(!opponent){showToast('Enter an opponent.');return;}const g={id:uid(),opponent,date:d.get('date')||'',score:(d.get('score')||'').trim(),gameType:(d.get('gameType')||'').trim(),defQuality:(d.get('defQuality')||'').trim(),weather:(d.get('weather')||'').trim(),notes:(d.get('notes')||'').trim(),plays:[]};p.games.push(g);state.activeGameId=g.id;saveState();render();showToast('Game created and saved.');}
+  function addPlay(form){
+    const g=currentGame();if(!g)return;const d=new FormData(form);
+    const routes=[...d.getAll('routeReceiver[]')].map((r,i)=>({receiver:String(r),route:String(d.getAll('routeName[]')[i]||'Not charted')}));
+    const traits={};traitDefs.forEach(([k])=>traits[k]=Number(d.get('trait_'+k)||0));
+    const coverageMode=String(d.get('coverageMode')||'Overall Coverage');
+    const coverage={coverageMode,strongCoverage:coverageMode==='Strongside Coverage'?String(d.get('strongCoverage')||'Unknown / Not confirmed'):'',weakCoverage:coverageMode==='Weakside Coverage'?String(d.get('weakCoverage')||'Unknown / Not confirmed'):'',overallCoverage:coverageMode==='Overall Coverage'?String(d.get('overallCoverage')||'Unknown / Not confirmed'):''};
+    const play={id:editingPlayId||uid(),clock:(d.get('clock')||'').trim(),downDistance:(d.get('downDistance')||'').trim(),defLook:(d.get('defLook')||'').trim(),front:(d.get('front')||'').trim(),targetDepth:d.get('targetDepth')||'N/A',targetLocation:d.get('targetLocation')||'N/A',pressure:d.get('pressure'),blitz:d.get('blitz'),playType:d.get('playType'),...coverage,alignment:d.get('alignment'),formation:d.get('formation'),routes,result:d.get('result'),yards:(d.get('yards')||'').trim(),throwStatus:d.get('throwStatus'),overallMark:Number(d.get('overallMark')||0),traits,notes:(d.get('notes')||'').trim(),updatedAt:new Date().toISOString()};
+    // Keep old field aliases so older exports and backups remain understandable.
+    play.targetSide=play.targetLocation;play.coverageSide=coverageMode;play.coverage=coverageMode==='Strongside Coverage'?coverage.strongCoverage:coverageMode==='Weakside Coverage'?coverage.weakCoverage:coverage.overallCoverage;
+    if(editingPlayId){const index=g.plays.findIndex(x=>x.id===editingPlayId);if(index>=0)g.plays[index]=play;editingPlayId=null;showToast('Play updated and saved.');}
+    else{play.createdAt=new Date().toISOString();g.plays.push(play);showToast('Play logged and saved.');}
+    saveState();setView('plays');
+  }
+  function editProspect(id){const p=state.prospects.find(x=>x.id===id);if(!p)return;const name=prompt('Prospect name:',p.name);if(name===null)return;const school=prompt('College:',p.school||'');if(school===null)return;const year=prompt('College year:',p.year||'');if(year===null)return;const height=prompt('Height:',p.height||'');if(height===null)return;const weight=prompt('Weight:',p.weight||'');if(weight===null)return;p.name=name.trim()||p.name;p.school=school.trim();p.year=year.trim();p.height=height.trim();p.weight=weight.trim();saveState();render();showToast('Prospect profile updated.');}
+  function editGame(id){const p=currentProspect(),g=p?.games.find(x=>x.id===id);if(!g)return;const opponent=prompt('Opponent:',g.opponent);if(opponent===null)return;const date=prompt('Game date (YYYY-MM-DD):',g.date||'');if(date===null)return;const score=prompt('Final score / result:',g.score||'');if(score===null)return;const gameType=prompt('Game type:',g.gameType||'');if(gameType===null)return;const defQuality=prompt('Opponent defensive quality:',g.defQuality||'');if(defQuality===null)return;const weather=prompt('Weather / conditions:',g.weather||'');if(weather===null)return;const notes=prompt('Game context / notes:',g.notes||'');if(notes===null)return;Object.assign(g,{opponent:opponent.trim()||g.opponent,date,score,gameType,defQuality,weather,notes});saveState();render();showToast('Game details updated.');}
+  function deleteWithConfirm(message,fn){if(confirm(message)){fn();saveState();render();}}
+  $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view);});
+  $('#activeProspect').addEventListener('change',e=>{state.activeProspectId=e.target.value||null;state.activeGameId=currentProspect()?.games[0]?.id||null;saveState();render();});
+  $('#activeGame').addEventListener('change',e=>{state.activeGameId=e.target.value||null;saveState();render();});
+  $('#bottomSetup').addEventListener('click',()=>setView('setup'));$('#bottomLog').addEventListener('click',()=>setView('log'));$('#bottomSummary').addEventListener('click',()=>setView('summary'));
+  $('#main').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='prospectForm')addProspect(e.target);if(e.target.id==='gameForm')addGame(e.target);if(e.target.id==='playForm')addPlay(e.target);});
+  $('#main').addEventListener('change',e=>{
+    if(e.target.name==='coverageMode'){const mode=e.target.value;$('#strongCoverageField')?.classList.toggle('hidden',mode!=='Strongside Coverage');$('#weakCoverageField')?.classList.toggle('hidden',mode!=='Weakside Coverage');$('#overallCoverageField')?.classList.toggle('hidden',mode!=='Overall Coverage');}
+    if(e.target.name==='playType'&&['Designed Run','Read Option'].includes(e.target.value)){const form=e.target.form;if(form){form.elements.targetDepth.value='N/A';form.elements.targetLocation.value='N/A';form.elements.throwStatus.value='N/A';$$('#routeRows select[name="routeName[]"]',form).forEach(x=>x.value='N/A');}}
+    if(e.target.name==='result'){const form=e.target.form;if(form&&e.target.value==='Run'){form.elements.targetDepth.value='N/A';form.elements.targetLocation.value='N/A';form.elements.throwStatus.value='N/A';$$('#routeRows select[name="routeName[]"]',form).forEach(x=>x.value='N/A');}if(form&&['Incompletion','Interception'].includes(e.target.value)){form.elements.yards.value='N/B';}if(form&&!['Incompletion','Interception'].includes(e.target.value)&&form.elements.yards.value==='N/B'){form.elements.yards.value='';}}
+    if(e.target.name==='formation'){
+      const form=e.target.form, rows=$$('#routeRows select[name="routeName[]"]');
+      const routesUncharted=rows.every(x=>['Not charted','N/A',''].includes(x.value));
+      if(routesUncharted||confirm('Changing the formation will replace the receiver route slots. Continue?')){
+        const selected=e.target.value;$('#routeRows').innerHTML=defaultRouteSlots(selected).map(([r])=>routeRow(r,['Designed Run','Read Option'].includes(form?.elements.playType?.value)?'N/A':'Not charted',selected)).join('');
+      }
+    }
+  });
+  $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=b.dataset.id;switch(action){
+    case 'go-setup':setView('setup');break;
+    case 'select-prospect':state.activeProspectId=id;state.activeGameId=state.prospects.find(x=>x.id===id)?.games[0]?.id||null;saveState();render();break;
+    case 'select-game':state.activeGameId=id;saveState();setView('log');break;
+    case 'edit-prospect':editProspect(id);break;
+    case 'delete-prospect':deleteWithConfirm('Delete this prospect and every game and play in the profile? This cannot be undone unless you have a backup.',()=>{state.prospects=state.prospects.filter(x=>x.id!==id);if(state.activeProspectId===id){state.activeProspectId=state.prospects[0]?.id||null;state.activeGameId=currentProspect()?.games[0]?.id||null;}});break;
+    case 'edit-game':editGame(id);break;
+    case 'delete-game':deleteWithConfirm('Delete this game and all its logged plays?',()=>{const p=currentProspect();p.games=p.games.filter(x=>x.id!==id);if(state.activeGameId===id)state.activeGameId=p.games[0]?.id||null;});break;
+    case 'add-route':{const form=$('#playForm'),f=form?.elements.formation?.value||'Other / Custom',r=['Designed Run','Read Option'].includes(form?.elements.playType?.value)?'N/A':'Not charted';$('#routeRows').insertAdjacentHTML('beforeend',routeRow('Other',r,f));break;}
+    case 'reset-routes':{const f=$('#playForm')?.elements.formation?.value||'2x2 — Doubles (balanced)';$('#routeRows').innerHTML=defaultRouteSlots(f).map(([r])=>routeRow(r,'Not charted',f)).join('');if(['Designed Run','Read Option'].includes($('#playForm')?.elements.playType?.value)) $$('#routeRows select[name="routeName[]"]').forEach(x=>x.value='N/A');break;}
+    case 'remove-route':if($$('#routeRows .route-row').length>1)b.closest('.route-row').remove();else showToast('Keep at least one receiver row.');break;
+    case 'edit-play':editingPlayId=id;setView('log');break;
+    case 'cancel-edit':editingPlayId=null;setView('log');break;
+    case 'delete-play':deleteWithConfirm('Delete this play?',()=>{const g=currentGame();g.plays=g.plays.filter(x=>x.id!==id);});break;
+    case 'backup':backup();break;
+    case 'import':$('#importFile').click();break;
+    case 'export-all-csv':exportAll();break;
+    case 'export-game-csv':exportGame();break;
+    case 'export-traits-csv':exportTraits();break;
+    case 'print-game':printReport('game');break;
+    case 'print-prospect':printReport('prospect');break;
+  }});
+  $('#importFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.prospects))throw new Error('Invalid backup format');if(confirm('Restore this backup? It will replace the scouting data currently saved in this browser.')){state=x;saveState();activeView='setup';render();showToast('Backup restored.');}}catch(err){alert('Could not restore that file. Make sure it is a QB Film Scout JSON backup.');}e.target.value='';});
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const btn=$('#installButton');if(btn)btn.classList.remove('hidden');});
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Offline service worker was not registered',err)));}
+  // Restore last-used view context and render.
+  if(state.activeProspectId&&!currentProspect())state.activeProspectId=null;
+  if(state.activeProspectId&&!currentGame())state.activeGameId=currentProspect()?.games[0]?.id||null;
+  render();
+  if(window.AndroidStorage){ $('#saveStatus').textContent='● Phone database active'; $('#saveStatus').style.color='var(--accent)'; }
+  // Expose an optional install handler for browsers that offer native PWA installation.
+  window.qbScoutInstall=async()=>{if(!installPrompt){showToast('Use your browser menu → Add to Home screen.');return;}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;};
+  document.addEventListener('click',e=>{if(e.target && e.target.id==='installButton')window.qbScoutInstall();});
+})();
+</script>
+</body>
+</html>
